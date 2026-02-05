@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Видео плеер с Motion Blur</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="video-player">
+        <div class="video-container">
+            <video id="video">
+                <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" type="video/mp4">
+                Ваш браузер не поддерживает воспроизведение видео.
+            </video>
+            <div class="video-overlay" id="videoOverlay">
+                <button class="play-large" id="playLarge">▶</button>
+            </div>
+            <div class="motion-blur-overlay" id="motionBlurOverlay"></div>
+            <div class="speed-indicator" id="speedIndicator">1x</div>
+        </div>
+        
+        <div class="progress-container" id="progressContainer">
+            <div class="progress-bar" id="progressBar">
+                <div class="progress-buffer" id="progressBuffer"></div>
+                <div class="progress-handle"></div>
+            </div>
+            <div class="progress-preview" id="progressPreview">0:00</div>
+        </div>
+        
+        <div class="controls">
+            <button class="play-btn" id="playBtn">▶</button>
+            
+            <div class="control-group">
+                <span class="control-label">Звук:</span>
+                <div class="volume-slider-container">
+                    <span class="volume-icon">🔊</span>
+                    <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="1">
+                </div>
+            </div>
+            
+            <div class="control-group">
+                <span class="control-label">Скорость:</span>
+                <select id="speedSelect">
+                    <option value="0.25">0.25x</option>
+                    <option value="0.5">0.5x</option>
+                    <option value="0.75">0.75x</option>
+                    <option value="1" selected>1x</option>
+                    <option value="1.25">1.25x</option>
+                    <option value="1.5">1.5x</option>
+                    <option value="1.75">1.75x</option>
+                    <option value="2">2x</option>
+                </select>
+            </div>
+            
+            <div class="control-group">
+                <span class="control-label">Качество:</span>
+                <select id="qualitySelect">
+                    <option value="360">360p</option>
+                    <option value="480">480p</option>
+                    <option value="720" selected>720p</option>
+                    <option value="1080">1080p</option>
+                </select>
+            </div>
+            
+            <div class="extra-controls">
+                <button class="pip-btn" id="pipBtn" title="Картинка в картинке">◫</button>
+                <button class="fullscreen-btn" id="fullscreenBtn" title="Полный экран">⛶</button>
+            </div>
+            
+            <div class="time-display" id="timeDisplay">0:00 / 0:00</div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
