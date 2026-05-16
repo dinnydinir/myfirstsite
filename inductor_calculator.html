@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор катушки индуктивности</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        input[type="number"],
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        input:disabled {
+            background-color: #f5f5f5;
+            cursor: not-allowed;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .radio-option input[type="radio"] {
+            width: auto;
+            cursor: pointer;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        button {
+            flex: 1;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-calculate {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-calculate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-clear {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-clear:hover {
+            background: #e0e0e0;
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            color: #666;
+        }
+
+        .result-value {
+            color: #333;
+            font-weight: 600;
+        }
+
+        .highlight {
+            color: #667eea;
+            font-size: 20px;
+        }
+
+        .section-title {
+            color: #667eea;
+            font-size: 16px;
+            margin: 25px 0 15px 0;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Калькулятор катушки индуктивности</h1>
+
+        <div class="form-group">
+            <label>Тип расчёта:</label>
+            <div class="radio-group">
+                <label class="radio-option">
+                    <input type="radio" name="calcType" value="inductance" checked onchange="toggleInputs()">
+                    Найти индуктивность
+                </label>
+                <label class="radio-option">
+                    <input type="radio" name="calcType" value="turns" onchange="toggleInputs()">
+                    Найти число витков
+                </label>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Форма катушки:</label>
+            <div class="radio-group">
+                <label class="radio-option">
+                    <input type="radio" name="coilShape" value="single_layer" checked onchange="toggleInputs()">
+                    Однослойная
+                </label>
+                <label class="radio-option">
+                    <input type="radio" name="coilShape" value="multi_layer" onchange="toggleInputs()">
+                    Многослойная
+                </label>
+            </div>
+        </div>
+
+        <div class="section-title">Параметры катушки</div>
+
+        <div class="form-group">
+            <label for="diameter">Диаметр катушки D (мм):</label>
+            <input type="number" id="diameter" value="10" min="0.1" step="0.1">
+        </div>
+
+        <div class="form-group">
+            <label for="length">Длина намотки l (мм):</label>
+            <input type="number" id="length" value="20" min="0.1" step="0.1">
+        </div>
+
+        <div class="form-group" id="turnsGroup">
+            <label for="turns">Число витков N:</label>
+            <input type="number" id="turns" value="50" min="1" step="1">
+        </div>
+
+        <div class="form-group hidden" id="targetInductanceGroup">
+            <label for="targetInductance">Целевая индуктивность L (мкГн):</label>
+            <input type="number" id="targetInductance" min="0.001" step="0.001">
+        </div>
+
+        <div class="section-title">Дополнительные параметры</div>
+
+        <div class="form-group">
+            <label for="wireDiameter">Диаметр провода d (мм):</label>
+            <input type="number" id="wireDiameter" value="0.5" min="0.01" step="0.01" disabled>
+        </div>
+
+        <div class="form-group">
+            <label for="thickness">Толщина намотки t (мм):</label>
+            <input type="number" id="thickness" value="5" min="0.1" step="0.1" disabled>
+        </div>
+
+        <div class="form-group">
+            <label for="permeability">Относительная магнитная проницаемость μᵣ:</label>
+            <input type="number" id="permeability" value="1" min="0.1" step="0.1">
+        </div>
+
+        <div class="btn-group">
+            <button class="btn-calculate" onclick="calculate()">Рассчитать</button>
+            <button class="btn-clear" onclick="clearForm()">Очистить</button>
+        </div>
+
+        <div class="result" id="result">
+            <h3>📊 Результаты расчёта</h3>
+            <div id="resultContent"></div>
+        </div>
+    </div>
+
+    <script>
+        function toggleInputs() {
+            const calcType = document.querySelector('input[name="calcType"]:checked').value;
+            const coilShape = document.querySelector('input[name="coilShape"]:checked').value;
+
+            const turnsGroup = document.getElementById('turnsGroup');
+            const targetInductanceGroup = document.getElementById('targetInductanceGroup');
+            const wireDiameter = document.getElementById('wireDiameter');
+            const thickness = document.getElementById('thickness');
+
+            if (calcType === 'inductance') {
+                turnsGroup.classList.remove('hidden');
+                targetInductanceGroup.classList.add('hidden');
+            } else {
+                turnsGroup.classList.add('hidden');
+                targetInductanceGroup.classList.remove('hidden');
+            }
+
+            if (coilShape === 'multi_layer') {
+                wireDiameter.disabled = false;
+                thickness.disabled = false;
+            } else {
+                wireDiameter.disabled = true;
+                thickness.disabled = true;
+            }
+        }
+
+        function calculateSingleLayer(D_mm, l_mm, N, mu_r) {
+            const D_cm = D_mm / 10;
+            const l_cm = l_mm / 10;
+
+            if (l_cm === 0) return null;
+
+            // Формула Wheeler для однослойной катушки (L в мкГн, размеры в см)
+            let L_uH = (D_cm * D_cm * N * N) / (9 * D_cm + 10 * l_cm);
+            L_uH *= mu_r;
+
+            return L_uH;
+        }
+
+        function calculateMultiLayer(D_mm, l_mm, N, t_mm, mu_r) {
+            const D_cm = D_mm / 10;
+            const l_cm = l_mm / 10;
+            const t_cm = t_mm / 10;
+
+            if (l_cm === 0 || t_cm === 0) return null;
+
+            // Формула для многослойной катушки
+            let L_uH = (0.8 * D_cm * D_cm * N * N) / (6 * D_cm + 9 * l_cm + 10 * t_cm);
+            L_uH *= mu_r;
+
+            return L_uH;
+        }
+
+        function calculateTurnsSingleLayer(D_mm, l_mm, L_uH, mu_r) {
+            const D_cm = D_mm / 10;
+            const l_cm = l_mm / 10;
+
+            if (l_cm === 0) return null;
+
+            // Из формулы Wheeler: N = sqrt(L * (9D + 10l) / D²)
+            const N = Math.sqrt((L_uH * (9 * D_cm + 10 * l_cm)) / (D_cm * D_cm * mu_r));
+
+            return N;
+        }
+
+        function calculateTurnsMultiLayer(D_mm, l_mm, t_mm, L_uH, mu_r) {
+            const D_cm = D_mm / 10;
+            const l_cm = l_mm / 10;
+            const t_cm = t_mm / 10;
+
+            const denominator = 0.8 * D_cm * D_cm * mu_r;
+            const numerator = L_uH * (6 * D_cm + 9 * l_cm + 10 * t_cm);
+            const N = Math.sqrt(numerator / denominator);
+
+            return N;
+        }
+
+        function calculate() {
+            try {
+                const calcType = document.querySelector('input[name="calcType"]:checked').value;
+                const coilShape = document.querySelector('input[name="coilShape"]:checked').value;
+
+                const D_mm = parseFloat(document.getElementById('diameter').value);
+                const l_mm = parseFloat(document.getElementById('length').value);
+                const mu_r = parseFloat(document.getElementById('permeability').value);
+
+                if (isNaN(D_mm) || D_mm <= 0) {
+                    alert('Введите корректный диаметр катушки!');
+                    return;
+                }
+
+                if (isNaN(l_mm) || l_mm <= 0) {
+                    alert('Введите корректную длину намотки!');
+                    return;
+                }
+
+                if (isNaN(mu_r) || mu_r <= 0) {
+                    alert('Введите корректную магнитную проницаемость!');
+                    return;
+                }
+
+                let resultHTML = '';
+                resultHTML += `<div class="result-item"><span class="result-label">Форма катушки:</span><span class="result-value">${coilShape === 'single_layer' ? 'Однослойная' : 'Многослойная'}</span></div>`;
+                resultHTML += `<div class="result-item"><span class="result-label">Диаметр катушки D:</span><span class="result-value">${D_mm} мм</span></div>`;
+                resultHTML += `<div class="result-item"><span class="result-label">Длина намотки l:</span><span class="result-value">${l_mm} мм</span></div>`;
+                resultHTML += `<div class="result-item"><span class="result-label">Магнитная проницаемость μᵣ:</span><span class="result-value">${mu_r}</span></div>`;
+
+                if (calcType === 'inductance') {
+                    const N = parseInt(document.getElementById('turns').value);
+
+                    if (isNaN(N) || N <= 0) {
+                        alert('Введите корректное число витков!');
+                        return;
+                    }
+
+                    resultHTML += `<div class="result-item"><span class="result-label">Число витков N:</span><span class="result-value">${N}</span></div>`;
+
+                    let L_uH;
+                    if (coilShape === 'single_layer') {
+                        L_uH = calculateSingleLayer(D_mm, l_mm, N, mu_r);
+                    } else {
+                        const t_mm = parseFloat(document.getElementById('thickness').value);
+                        if (isNaN(t_mm) || t_mm <= 0) {
+                            alert('Введите корректную толщину намотки!');
+                            return;
+                        }
+                        resultHTML += `<div class="result-item"><span class="result-label">Толщина намотки t:</span><span class="result-value">${t_mm} мм</span></div>`;
+                        L_uH = calculateMultiLayer(D_mm, l_mm, N, t_mm, mu_r);
+                    }
+
+                    if (L_uH !== null) {
+                        resultHTML += `<div class="result-item" style="margin-top: 15px; padding-top: 15px; border-top: 2px solid #667eea;">`;
+                        resultHTML += `<span class="result-label">Индуктивность L:</span>`;
+                        resultHTML += `<span class="result-value highlight">${L_uH.toFixed(3)} мкГн</span></div>`;
+                        resultHTML += `<div class="result-item"><span class="result-label"></span><span class="result-value">${(L_uH / 1000).toFixed(6)} мГн</span></div>`;
+                        resultHTML += `<div class="result-item"><span class="result-label"></span><span class="result-value">${(L_uH * 1000).toFixed(3)} нГн</span></div>`;
+
+                        if (coilShape === 'single_layer') {
+                            const pitch = l_mm / N;
+                            resultHTML += `<div class="result-item" style="margin-top: 10px;"><span class="result-label">Шаг намотки:</span><span class="result-value">${pitch.toFixed(3)} мм/виток</span></div>`;
+                        }
+                    }
+                } else {
+                    const L_target = parseFloat(document.getElementById('targetInductance').value);
+
+                    if (isNaN(L_target) || L_target <= 0) {
+                        alert('Введите корректную целевую индуктивность!');
+                        return;
+                    }
+
+                    resultHTML += `<div class="result-item"><span class="result-label">Целевая индуктивность L:</span><span class="result-value">${L_target} мкГн</span></div>`;
+
+                    let N;
+                    if (coilShape === 'single_layer') {
+                        N = calculateTurnsSingleLayer(D_mm, l_mm, L_target, mu_r);
+                    } else {
+                        const t_mm = parseFloat(document.getElementById('thickness').value);
+                        if (isNaN(t_mm) || t_mm <= 0) {
+                            alert('Введите корректную толщину намотки!');
+                            return;
+                        }
+                        resultHTML += `<div class="result-item"><span class="result-label">Толщина намотки t:</span><span class="result-value">${t_mm} мм</span></div>`;
+                        N = calculateTurnsMultiLayer(D_mm, l_mm, t_mm, L_target, mu_r);
+                    }
+
+                    if (N !== null) {
+                        const N_rounded = Math.ceil(N);
+                        resultHTML += `<div class="result-item" style="margin-top: 15px; padding-top: 15px; border-top: 2px solid #667eea;">`;
+                        resultHTML += `<span class="result-label">Необходимое число витков N:</span>`;
+                        resultHTML += `<span class="result-value highlight">≈ ${N_rounded}</span></div>`;
+                        resultHTML += `<div class="result-item"><span class="result-label">(точное значение):</span><span class="result-value">${N.toFixed(2)}</span></div>`;
+
+                        if (coilShape === 'single_layer') {
+                            const pitch = l_mm / N_rounded;
+                            resultHTML += `<div class="result-item" style="margin-top: 10px;"><span class="result-label">Шаг намотки:</span><span class="result-value">${pitch.toFixed(3)} мм/виток</span></div>`;
+                        }
+                    }
+                }
+
+                document.getElementById('resultContent').innerHTML = resultHTML;
+                document.getElementById('result').classList.add('show');
+
+            } catch (error) {
+                alert('Произошла ошибка при расчёте: ' + error.message);
+            }
+        }
+
+        function clearForm() {
+            document.getElementById('diameter').value = '10';
+            document.getElementById('length').value = '20';
+            document.getElementById('turns').value = '50';
+            document.getElementById('targetInductance').value = '';
+            document.getElementById('wireDiameter').value = '0.5';
+            document.getElementById('thickness').value = '5';
+            document.getElementById('permeability').value = '1';
+
+            document.querySelector('input[name="calcType"][value="inductance"]').checked = true;
+            document.querySelector('input[name="coilShape"][value="single_layer"]').checked = true;
+
+            toggleInputs();
+            document.getElementById('result').classList.remove('show');
+        }
+
+        // Инициализация при загрузке
+        toggleInputs();
+    </script>
+</body>
+</html>
